@@ -1,4 +1,14 @@
 <title>Magic Friends, Up We Go!</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GameOn">
+<meta property="og:title" content="Magic Friends, Up We Go!">
+<meta property="og:description" content="A mermaid, a fairy and a unicorn climb 60 levels to bring back the sunrise.">
+<meta property="og:url" content="https://jwildfire.github.io/magic-friends/">
+<meta property="og:image" content="https://jwildfire.github.io/magic-friends/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Magic Friends, Up We Go! A unicorn on a cloud and a mermaid in the sea under a pixel-art sunrise">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Pixelify+Sans:wght@500;700&family=Silkscreen&display=swap">
@@ -11,7 +21,7 @@
   --font-body:"Fredoka","Trebuchet MS",system-ui,sans-serif;
   --font-label:"Silkscreen","Courier New",monospace;
   --u:3px; --pb:clamp(62px,12vmin,96px); --pbj:clamp(76px,15vmin,116px);
-  /* jeremy.v2: the phone bar (#187). Whole-pixel sizes set by resize(): --mini (corner buttons, 48 or more),
+  /* Whole-pixel sizes set by resize(): --mini (corner buttons, 48 or more),
      --tap (a world's level buttons). */
   --mini:48px; --tap:56px;
   color-scheme:dark;
@@ -51,8 +61,7 @@ h2{font-size:max(22px,calc(var(--u)*11));max-width:16em}
 #done{justify-content:flex-start;padding-top:max(14px,calc(var(--u)*12))}
 
 #levels{justify-content:flex-start;overflow-y:auto;background:rgba(11,22,64,.55);padding-top:calc(max(52px,calc(var(--u)*15)) - (var(--lvgap) - var(--lvgap1)));
-  /* jeremy.v2: the world cards are buttons now, so they sit 9 px apart (jeremy.v1: 6; 9 so they're still 8 apart rounded to
-     whole pixels); the grid grows by what the gaps add, so the cards keep their size, and starts higher by what the
+  /* The world cards are buttons, so they sit 9 px apart (still 8 when rounded to whole pixels); the grid grows by what the gaps add, so the cards keep their size, and starts higher by what the
      extra row gaps add (one row gap with 6 across, two with 2 across), so the rows on screen sit where they did */
   --lvgap:max(9px,calc(var(--u)*2.5)); --lvgap1:max(6px,calc(var(--u)*2.5));
   padding-left:calc(max(12px,calc(var(--u)*8)) - 2.5*(var(--lvgap) - var(--lvgap1))); padding-right:calc(max(12px,calc(var(--u)*8)) - 2.5*(var(--lvgap) - var(--lvgap1)))}
@@ -102,6 +111,13 @@ h2{font-size:max(22px,calc(var(--u)*11));max-width:16em}
 #corner.col{flex-direction:column}
 .mini{width:var(--mini);height:var(--mini);box-sizing:border-box;display:grid;place-items:center;padding:0;background:rgba(43,27,69,.72);border:3px solid rgba(255,255,255,.8);cursor:pointer}
 .mini svg{width:60%;height:60%;fill:#fff;shape-rendering:crispEdges}
+/* the two links on the title screen: GameOn goes back to the arcade (resize() puts it across from the corner), and the code */
+.golink{color:#fff;text-decoration:none}
+.golink:focus-visible{outline:none;background:var(--gold);color:var(--plum);border-color:var(--plum)}
+.golink svg{fill:currentColor;shape-rendering:auto}
+#goHome{position:absolute;top:8px;left:8px;z-index:7;width:auto;padding:0 10px;font:700 17px/1 var(--font-display)}
+#corner.col #goRepo{order:1}
+#fit.snug #title{padding-top:calc(var(--mini) + 18px)}
 .mini .off{display:none}
 .mini[aria-pressed="false"] .on{display:none}
 .mini[aria-pressed="false"] .off{display:block}

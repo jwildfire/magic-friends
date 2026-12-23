@@ -21,7 +21,7 @@ document.querySelectorAll('[data-diff]').forEach(function(b){ b.addEventListener
 
 var lvButtons=[], envCards=[], worldOpen=-1;
 function firstOpenIn(ei){ for(var t=0;t<5;t++){ var i=ei*5+t; if(!save.done[i]&&i<=save.reached) return i; } return ei*5<=save.reached?ei*5:-1; }
-/* jeremy.v2: a world's card is one big button (the phone bar, #187); it opens that world's five levels as big buttons.
+/* a world's card is one big button; it opens that world's five levels as big buttons.
    The numbered squares on the card still show gold for next and green for done. */
 (function buildLevelGrid(){
   var grid=$('lvgrid');
@@ -78,6 +78,7 @@ function setMode(m){
   setPaused(false);
   $('btnPause').hidden=!playing; $('btnSound').hidden=playing;
   $('btnHome').hidden=m==='title'||playing;
+  $('goHome').hidden=$('goRepo').hidden=m!=='title';
   document.body.classList.toggle('playing',m==='play');
   if(m!=='play') $('toast').hidden=true;
   if(m==='title'||m==='levels'){ syncDiff(); syncLevels(); }
@@ -127,7 +128,7 @@ function syncPad(){ document.body.classList.toggle('pad-on',!!save.pad); $('btnP
 function togglePad(){ save.pad=!save.pad; persist(); syncPad(); }
 $('btnPad').addEventListener('click',togglePad);
 
-/* jeremy.v2: pause (the Pause button, P or Escape). The game stands still and the pause card holds Sound, the arrow buttons and the start screen. */
+/* pause (the Pause button, P or Escape). The game stands still and the pause card holds Sound, the arrow buttons and the start screen. */
 var paused=false;
 function setPaused(on){
   on=!!on&&(mode==='play'||mode==='intro');
@@ -158,7 +159,7 @@ screenEl.addEventListener('pointerdown',function(e){
 
 /* keyboard */
 var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',KeyX:'jump'};
-/* jeremy.v2: in the menus, WASD and the arrows move between buttons (Enter or Space presses one) */
+/* in the menus, WASD and the arrows move between buttons (Enter or Space presses one) */
 var NAV={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 function navButtons(){
   var root=paused?$('pause'):worldOpen>=0?$('world'):{title:$('title'),levels:$('levels'),done:$('done'),worldwin:$('wdone'),win:$('win')}[mode];
@@ -224,7 +225,7 @@ function resize(){
   var sw=Math.round(W*sc), sh=Math.round(VH*sc);
   screenEl.style.width=sw+'px'; screenEl.style.height=sh+'px'; screenEl.style.setProperty('--u',sc+'px');
   fit.classList.toggle('top',portrait&&!!save.pad);
-  /* jeremy.v2: whole-pixel buttons, and a corner that sits beside the game when there's room, so it covers less of it */
+  /* whole-pixel buttons, and a corner that sits beside the game when there's room, so it covers less of it */
   var mini=Math.max(48,Math.round(sc*12)), off=Math.max(8,Math.round(sc*3)), gap=8, vmin=Math.min(innerWidth,innerHeight);
   var pb=Math.ceil(clamp(vmin*.12,62,96)), pbj=Math.ceil(clamp(vmin*.15,76,116)), band=mini+2*gap;
   var rs=document.documentElement.style;
@@ -239,6 +240,9 @@ function resize(){
   if(sy>=band){ corner.classList.remove('col'); cs.top=gap+'px'; cs.right=gap+'px'; }
   else if(fw-sx-sw>=band){ corner.classList.add('col'); cs.top=gap+'px'; cs.right=gap+'px'; }
   else { corner.classList.remove('col'); cs.top=(sy+off)+'px'; cs.right=(fw-sx-sw+off)+'px'; }
+  // GameOn mirrors the corner on the left; on a small upright phone both sit over the title screen, so its words start lower
+  var home=$('goHome').style; home.top=cs.top; home.left=cs.right;
+  fit.classList.toggle('snug',portrait&&sy<band);
   render();
 }
 window.addEventListener('resize',resize);

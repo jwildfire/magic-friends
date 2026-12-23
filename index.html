@@ -3,12 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A pixel-art climbing game: a mermaid, a fairy and a unicorn outsmart a witch across 60 levels to bring back the sunrise.">
+<meta name="description" content="A mermaid, a fairy and a unicorn climb 60 levels to bring back the sunrise.">
 <meta name="theme-color" content="#0b1640">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.5 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff5f8f' d='M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z'/%3E%3C/svg%3E">
 <title>Magic Friends, Up We Go!</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GameOn">
+<meta property="og:title" content="Magic Friends, Up We Go!">
+<meta property="og:description" content="A mermaid, a fairy and a unicorn climb 60 levels to bring back the sunrise.">
+<meta property="og:url" content="https://jwildfire.github.io/magic-friends/">
+<meta property="og:image" content="https://jwildfire.github.io/magic-friends/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Magic Friends, Up We Go! A unicorn on a cloud and a mermaid in the sea under a pixel-art sunrise">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Pixelify+Sans:wght@500;700&family=Silkscreen&display=swap">
@@ -21,7 +31,7 @@
   --font-body:"Fredoka","Trebuchet MS",system-ui,sans-serif;
   --font-label:"Silkscreen","Courier New",monospace;
   --u:3px; --pb:clamp(62px,12vmin,96px); --pbj:clamp(76px,15vmin,116px);
-  /* jeremy.v2: the phone bar (#187). Whole-pixel sizes set by resize(): --mini (corner buttons, 48 or more),
+  /* Whole-pixel sizes set by resize(): --mini (corner buttons, 48 or more),
      --tap (a world's level buttons). */
   --mini:48px; --tap:56px;
   color-scheme:dark;
@@ -61,8 +71,7 @@ h2{font-size:max(22px,calc(var(--u)*11));max-width:16em}
 #done{justify-content:flex-start;padding-top:max(14px,calc(var(--u)*12))}
 
 #levels{justify-content:flex-start;overflow-y:auto;background:rgba(11,22,64,.55);padding-top:calc(max(52px,calc(var(--u)*15)) - (var(--lvgap) - var(--lvgap1)));
-  /* jeremy.v2: the world cards are buttons now, so they sit 9 px apart (jeremy.v1: 6; 9 so they're still 8 apart rounded to
-     whole pixels); the grid grows by what the gaps add, so the cards keep their size, and starts higher by what the
+  /* The world cards are buttons, so they sit 9 px apart (still 8 when rounded to whole pixels); the grid grows by what the gaps add, so the cards keep their size, and starts higher by what the
      extra row gaps add (one row gap with 6 across, two with 2 across), so the rows on screen sit where they did */
   --lvgap:max(9px,calc(var(--u)*2.5)); --lvgap1:max(6px,calc(var(--u)*2.5));
   padding-left:calc(max(12px,calc(var(--u)*8)) - 2.5*(var(--lvgap) - var(--lvgap1))); padding-right:calc(max(12px,calc(var(--u)*8)) - 2.5*(var(--lvgap) - var(--lvgap1)))}
@@ -112,6 +121,13 @@ h2{font-size:max(22px,calc(var(--u)*11));max-width:16em}
 #corner.col{flex-direction:column}
 .mini{width:var(--mini);height:var(--mini);box-sizing:border-box;display:grid;place-items:center;padding:0;background:rgba(43,27,69,.72);border:3px solid rgba(255,255,255,.8);cursor:pointer}
 .mini svg{width:60%;height:60%;fill:#fff;shape-rendering:crispEdges}
+/* the two links on the title screen: GameOn goes back to the arcade (resize() puts it across from the corner), and the code */
+.golink{color:#fff;text-decoration:none}
+.golink:focus-visible{outline:none;background:var(--gold);color:var(--plum);border-color:var(--plum)}
+.golink svg{fill:currentColor;shape-rendering:auto}
+#goHome{position:absolute;top:8px;left:8px;z-index:7;width:auto;padding:0 10px;font:700 17px/1 var(--font-display)}
+#corner.col #goRepo{order:1}
+#fit.snug #title{padding-top:calc(var(--mini) + 18px)}
 .mini .off{display:none}
 .mini[aria-pressed="false"] .on{display:none}
 .mini[aria-pressed="false"] .off{display:block}
@@ -232,7 +248,9 @@ body.playing.pad-on.paused #pad{display:none}
         </div>
       </div>
     </div>
+    <a id="goHome" class="mini notch golink" href="https://jwildfire.github.io/gameon/" title="Back to the GameOn arcade">GameOn</a>
     <div id="corner">
+      <a id="goRepo" class="mini notch golink" href="https://github.com/jwildfire/magic-friends" aria-label="GitHub repository" title="GitHub repository"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       <button id="btnPause" class="mini notch" type="button" aria-label="Pause (P)" hidden>
         <svg viewBox="0 0 10 10"><path d="M2 2h2v6H2zM6 2h2v6H6z"/></svg>
       </button>
@@ -1869,7 +1887,7 @@ document.querySelectorAll('[data-diff]').forEach(function(b){ b.addEventListener
 
 var lvButtons=[], envCards=[], worldOpen=-1;
 function firstOpenIn(ei){ for(var t=0;t<5;t++){ var i=ei*5+t; if(!save.done[i]&&i<=save.reached) return i; } return ei*5<=save.reached?ei*5:-1; }
-/* jeremy.v2: a world's card is one big button (the phone bar, #187); it opens that world's five levels as big buttons.
+/* a world's card is one big button; it opens that world's five levels as big buttons.
    The numbered squares on the card still show gold for next and green for done. */
 (function buildLevelGrid(){
   var grid=$('lvgrid');
@@ -1926,6 +1944,7 @@ function setMode(m){
   setPaused(false);
   $('btnPause').hidden=!playing; $('btnSound').hidden=playing;
   $('btnHome').hidden=m==='title'||playing;
+  $('goHome').hidden=$('goRepo').hidden=m!=='title';
   document.body.classList.toggle('playing',m==='play');
   if(m!=='play') $('toast').hidden=true;
   if(m==='title'||m==='levels'){ syncDiff(); syncLevels(); }
@@ -1975,7 +1994,7 @@ function syncPad(){ document.body.classList.toggle('pad-on',!!save.pad); $('btnP
 function togglePad(){ save.pad=!save.pad; persist(); syncPad(); }
 $('btnPad').addEventListener('click',togglePad);
 
-/* jeremy.v2: pause (the Pause button, P or Escape). The game stands still and the pause card holds Sound, the arrow buttons and the start screen. */
+/* pause (the Pause button, P or Escape). The game stands still and the pause card holds Sound, the arrow buttons and the start screen. */
 var paused=false;
 function setPaused(on){
   on=!!on&&(mode==='play'||mode==='intro');
@@ -2006,7 +2025,7 @@ screenEl.addEventListener('pointerdown',function(e){
 
 /* keyboard */
 var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',KeyX:'jump'};
-/* jeremy.v2: in the menus, WASD and the arrows move between buttons (Enter or Space presses one) */
+/* in the menus, WASD and the arrows move between buttons (Enter or Space presses one) */
 var NAV={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 function navButtons(){
   var root=paused?$('pause'):worldOpen>=0?$('world'):{title:$('title'),levels:$('levels'),done:$('done'),worldwin:$('wdone'),win:$('win')}[mode];
@@ -2072,7 +2091,7 @@ function resize(){
   var sw=Math.round(W*sc), sh=Math.round(VH*sc);
   screenEl.style.width=sw+'px'; screenEl.style.height=sh+'px'; screenEl.style.setProperty('--u',sc+'px');
   fit.classList.toggle('top',portrait&&!!save.pad);
-  /* jeremy.v2: whole-pixel buttons, and a corner that sits beside the game when there's room, so it covers less of it */
+  /* whole-pixel buttons, and a corner that sits beside the game when there's room, so it covers less of it */
   var mini=Math.max(48,Math.round(sc*12)), off=Math.max(8,Math.round(sc*3)), gap=8, vmin=Math.min(innerWidth,innerHeight);
   var pb=Math.ceil(clamp(vmin*.12,62,96)), pbj=Math.ceil(clamp(vmin*.15,76,116)), band=mini+2*gap;
   var rs=document.documentElement.style;
@@ -2087,6 +2106,9 @@ function resize(){
   if(sy>=band){ corner.classList.remove('col'); cs.top=gap+'px'; cs.right=gap+'px'; }
   else if(fw-sx-sw>=band){ corner.classList.add('col'); cs.top=gap+'px'; cs.right=gap+'px'; }
   else { corner.classList.remove('col'); cs.top=(sy+off)+'px'; cs.right=(fw-sx-sw+off)+'px'; }
+  // GameOn mirrors the corner on the left; on a small upright phone both sit over the title screen, so its words start lower
+  var home=$('goHome').style; home.top=cs.top; home.left=cs.right;
+  fit.classList.toggle('snug',portrait&&sy<band);
   render();
 }
 window.addEventListener('resize',resize);

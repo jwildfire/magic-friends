@@ -1,12 +1,14 @@
 # Magic Friends, Up We Go!
 
-A pixel-art climbing game for little kids. A mermaid, a fairy and a unicorn outsmart a grumpy witch across 60 levels and 12 worlds to bring back the sunrise.
+A mermaid, a fairy and a unicorn climb 60 levels to bring back the sunrise.
 
-**[▶ Play it now](https://jwildfire.github.io/magic-friends/)**. It works in any modern browser on a phone, tablet or computer. Nothing to install.
+**Play: <https://jwildfire.github.io/magic-friends/>**
+
+Made by Jeremy and the kids. Part of the [GameOn arcade](https://jwildfire.github.io/gameon/).
+
+A pixel-art climbing game for little kids. It works in any modern browser on a phone, tablet or computer. Nothing to install.
 
 ![Title screen](docs/screenshots/title.png)
-
-It was designed with a five-year-old co-designer, who came up with the mermaid, the unicorn, the sunrise and the witch.
 
 ## The story
 
@@ -23,7 +25,8 @@ Every world ends with a victory parade. Reaching the sunrise starts a big dance 
 
 - **Tap or click where you want to jump.** Your friend hops there on their own.
 - **Keyboard:** arrow keys or A/D to move, and Space, Up, W, Z or X to jump.
-- **Touch buttons:** the button in the top corner shows a left, right and jump pad.
+- **Touch buttons:** Pause has a switch for a left, right and jump pad (or press B).
+- **Pause:** the button in the corner, or P or Escape. M is sound and H is the start screen.
 
 Pick a mode on the title screen:
 
@@ -60,7 +63,7 @@ The source is split into pieces in `src/`, and `./build.sh` joins them back into
 
 | File | What's in it |
 | --- | --- |
-| `src/head.html` | Page title, fonts and styles |
+| `src/head.html` | Page title, share tags, fonts and styles |
 | `src/body.html` | Menus and buttons, plus the character choices |
 | `src/sprites.js` | The pixel drawing helpers, the characters and the sound effects |
 | `src/world.js` | Themes, the 12 worlds, and the level generator |
@@ -70,9 +73,9 @@ The source is split into pieces in `src/`, and `./build.sh` joins them back into
 | `src/island.js` | Fairy Island levels, the witch, and the story scenes |
 | `src/tail.js` | Menus, input, screen sizing and the game loop |
 
-After you edit anything in `src/`, run `./build.sh` and commit both the source and `index.html`. Every push to `main` republishes the game to GitHub Pages. To make a new release, update `RELEASE_NOTES.md`, then run the **Release** workflow from the Actions tab with a version like `v1.1` (pushing a tag like `v1.1` works too).
+After you edit anything in `src/`, run `./build.sh` and commit both the source and `index.html`. Every push to `main` republishes the game to GitHub Pages (the workflow copies `main` to the `gh-pages` branch). To make a new release, update `RELEASE_NOTES.md`, then run the **Release** workflow from the Actions tab with a version like `v1.1` (pushing a tag like `v1.1` works too).
 
-Add `?test` to the URL to get a `window.__game` object for testing in the browser console.
+Add `?test` to the URL to get a `window.__game` object for testing in the browser console. Saves are in `localStorage` under `mfuwg2` (and `mfuwg-muted` for sound); keep those names so players keep their progress.
 
 ## Credits
 

@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A pixel-art climbing game: a mermaid, a fairy and a unicorn outsmart a witch across 60 levels to bring back the sunrise.">
+<meta name="description" content="A mermaid, a fairy and a unicorn climb 60 levels to bring back the sunrise.">
 <meta name="theme-color" content="#0b1640">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

@@ -1,13 +1,12 @@
-The first release of Magic Friends, Up We Go!
+Magic Friends, Up We Go! is easier to play on phones and with a keyboard.
 
 **Play it at https://jwildfire.github.io/magic-friends/**, or download `magic-friends.html` below and open it in any browser to play offline.
 
-What's in v1.0:
+What's new since v1.0:
 
-- 60 levels across 12 worlds: four ocean worlds, two side-scrolling Fairy Island worlds, and six sky worlds.
-- Three friends to play as: the mermaid swims up from the bottom of the sea, the fairy flutters through the island trees, and the unicorn carries everyone up through the clouds.
-- A witch who causes trouble at the start of every level. She steals the mermaid's magic crown, locks the unicorn in a cage, and steals the sunbeams.
-- Tap or click where you want to jump, or use the keyboard or the on-screen buttons.
-- Easy, Normal and Harder modes. On Easy, falling floats you back to the last ledge you stood on.
-- A victory parade after each world, story cartoons between the ocean, the island and the sky, and a big dance party at the sunrise.
-- Progress saves in the browser.
+- Pause, with the button in the corner or with P or Escape. Sound, the arrow buttons and the start screen are on the pause card.
+- Bigger buttons everywhere, and the corner buttons sit beside the game when there's room.
+- Pick a level opens each world as five big buttons.
+- More keys: M for sound, H for the start screen, B for the arrow buttons, and the arrows or WASD to move around the menus.
+- Links on the start screen to the GameOn arcade and to this repository.
+- Your saved progress carries over. The levels and the story are the same.
