@@ -19,32 +19,51 @@ function syncDiff(){
 }
 document.querySelectorAll('[data-diff]').forEach(function(b){ b.addEventListener('click',function(){ diff=+b.getAttribute('data-diff'); save.diff=diff; persist(); syncDiff(); audio(); SFX.ding(); }); });
 
-var lvButtons=[];
+var lvButtons=[], envCards=[], worldOpen=-1;
 function firstOpenIn(ei){ for(var t=0;t<5;t++){ var i=ei*5+t; if(!save.done[i]&&i<=save.reached) return i; } return ei*5<=save.reached?ei*5:-1; }
+/* jeremy.v2: a world's card is one big button (the phone bar, #187); it opens that world's five levels as big buttons.
+   The numbered squares on the card still show gold for next and green for done. */
 (function buildLevelGrid(){
   var grid=$('lvgrid');
   ENVS.forEach(function(E,ei){
-    var card=document.createElement('div'); card.className='env notch';
+    var card=document.createElement('button'); card.type='button'; card.className='env notch';
     var c=themeThumb(E.key).canvas(); c.setAttribute('aria-hidden','true');
-    c.addEventListener('click',function(){ var i=TEST?ei*5:firstOpenIn(ei); if(i<0){ SFX.bump(); return; } counts={pearls:0,gems:0,stars:0}; startLevel(i); });
+    card.addEventListener('click',function(){ if(TEST||ei*5<=save.reached) openWorld(ei); else SFX.bump(); });
     var nm=document.createElement('span'); nm.className='nm'; nm.textContent=E.name;
-    var row=document.createElement('div'); row.className='dots';
-    for(var t=0;t<5;t++) (function(i,t){
-      var b=document.createElement('button'); b.type='button'; b.className='lvb'; b.textContent=String(t+1);
-      b.addEventListener('click',function(){ if(b.getAttribute('aria-disabled')==='true'){ SFX.bump(); return; } counts={pearls:0,gems:0,stars:0}; startLevel(i); });
-      row.appendChild(b); lvButtons.push({b:b,i:i});
-    })(ei*5+t,t);
-    card.appendChild(c); card.appendChild(nm); card.appendChild(row); grid.appendChild(card);
+    var row=document.createElement('span'); row.className='dots'; row.setAttribute('aria-hidden','true');
+    for(var t=0;t<5;t++){ var b=document.createElement('span'); b.className='lvb'; b.textContent=String(t+1); row.appendChild(b); lvButtons.push({b:b,i:ei*5+t}); }
+    card.appendChild(c); card.appendChild(nm); card.appendChild(row); grid.appendChild(card); envCards.push(card);
   });
 })();
+function levelState(i){ var open=i<=save.reached||TEST, done=!!save.done[i]; return {open:open,done:done,next:open&&!done&&i===save.reached}; }
 function syncLevels(){
-  lvButtons.forEach(function(o){
-    var open=o.i<=save.reached||TEST, done=!!save.done[o.i];
-    o.b.setAttribute('aria-disabled',open?'false':'true');
-    o.b.classList.toggle('done',done); o.b.classList.toggle('next',open&&!done&&o.i===save.reached);
-    o.b.setAttribute('aria-label','Level '+(o.i+1)+', '+LEVELS[o.i].name+(done?', done':open?'':', locked'));
+  lvButtons.forEach(function(o){ var st=levelState(o.i); o.b.classList.toggle('done',st.done); o.b.classList.toggle('next',st.next); o.b.classList.toggle('locked',!st.open); });
+  envCards.forEach(function(card,ei){
+    var open=TEST||ei*5<=save.reached, n=0; for(var t=0;t<5;t++) if(save.done[ei*5+t]) n++;
+    card.setAttribute('aria-disabled',open?'false':'true');
+    card.setAttribute('aria-label',ENVS[ei].name+', levels '+(ei*5+1)+' to '+(ei*5+5)+(open?', '+n+' of 5 done':', locked'));
   });
 }
+function openWorld(ei){
+  var wl=$('wlv'); wl.textContent=''; worldOpen=ei; audio(); SFX.ding();
+  $('worldTitle').textContent=ENVS[ei].name;
+  var focus=null;
+  for(var t=0;t<5;t++) (function(i,t){
+    var st=levelState(i), b=document.createElement('button'); b.type='button'; b.className='lvb notch'+(st.done?' done':'')+(st.next?' next':''); b.textContent=String(t+1);
+    b.setAttribute('aria-disabled',st.open?'false':'true');
+    b.setAttribute('aria-label','Level '+(i+1)+', '+LEVELS[i].name+(st.done?', done':st.open?'':', locked'));
+    b.addEventListener('click',function(){ if(b.getAttribute('aria-disabled')==='true'){ SFX.bump(); return; } counts={pearls:0,gems:0,stars:0}; startLevel(i); });
+    wl.appendChild(b); if(!focus&&st.open&&(st.next||!st.done)) focus=b;
+  })(ei*5+t,t);
+  $('levels').setAttribute('inert',''); $('world').hidden=false;
+  (focus||wl.firstChild).focus({preventScroll:true});
+}
+function closeWorld(){
+  if(worldOpen<0) return; var ei=worldOpen; worldOpen=-1;
+  $('world').hidden=true; $('levels').removeAttribute('inert');
+  if(mode==='levels'&&envCards[ei]) envCards[ei].focus({preventScroll:true});
+}
+$('worldBack').addEventListener('click',closeWorld);
 
 function setMode(m){
   mode=m;
@@ -54,8 +73,11 @@ function setMode(m){
   $('wdone').hidden=true;
   $('win').hidden=true;
   $('caption').hidden=m!=='cutscene'; $('skip').hidden=m!=='cutscene';
-  $('btnHome').hidden=m==='title';
-  $('btnPad').hidden=m!=='play';
+  var playing=m==='play'||m==='intro';
+  if(worldOpen>=0){ worldOpen=-1; $('world').hidden=true; $('levels').removeAttribute('inert'); }
+  setPaused(false);
+  $('btnPause').hidden=!playing; $('btnSound').hidden=playing;
+  $('btnHome').hidden=m==='title'||playing;
   document.body.classList.toggle('playing',m==='play');
   if(m!=='play') $('toast').hidden=true;
   if(m==='title'||m==='levels'){ syncDiff(); syncLevels(); }
@@ -93,15 +115,36 @@ $('wdNext').addEventListener('click',function(){ if(world.surface!=null) startSt
 $('wdMap').addEventListener('click',function(){ setMode('levels'); });
 $('winHard').addEventListener('click',function(){ diff=2; save.diff=2; persist(); counts={pearls:0,gems:0,stars:0}; startLevel(0); });
 $('winAgain').addEventListener('click',function(){ counts={pearls:0,gems:0,stars:0}; startLevel(0); });
-$('btnHome').addEventListener('click',function(){ setMode('title'); });
-$('btnSound').setAttribute('aria-pressed',muted?'false':'true');
-$('btnSound').addEventListener('click',function(){ muted=!muted; this.setAttribute('aria-pressed',muted?'false':'true'); try{ localStorage.setItem('mfuwg-muted',muted?'1':'0'); }catch(e){} audio(); if(!muted) SFX.ding(); });
-function syncPad(){ document.body.classList.toggle('pad-on',!!save.pad); $('btnPad').setAttribute('aria-pressed',save.pad?'true':'false'); $('btnPad').setAttribute('aria-label',save.pad?'Hide arrow buttons':'Show arrow buttons'); resize(); }
-$('btnPad').addEventListener('click',function(){ save.pad=!save.pad; persist(); syncPad(); });
+function goHome(){ setMode('title'); }
+$('btnHome').addEventListener('click',goHome);
+$('pzHome').addEventListener('click',goHome);
+function syncSound(){ $('btnSound').setAttribute('aria-pressed',muted?'false':'true'); $('pzSound').setAttribute('aria-pressed',muted?'false':'true'); $('pzSound').textContent=muted?'Sound: off':'Sound: on'; }
+function toggleSound(){ muted=!muted; syncSound(); try{ localStorage.setItem('mfuwg-muted',muted?'1':'0'); }catch(e){} audio(); if(!muted) SFX.ding(); }
+syncSound();
+$('btnSound').addEventListener('click',toggleSound);
+$('pzSound').addEventListener('click',toggleSound);
+function syncPad(){ document.body.classList.toggle('pad-on',!!save.pad); $('btnPad').setAttribute('aria-pressed',save.pad?'true':'false'); $('btnPad').textContent=save.pad?'Arrow buttons: on':'Arrow buttons: off'; resize(); }
+function togglePad(){ save.pad=!save.pad; persist(); syncPad(); }
+$('btnPad').addEventListener('click',togglePad);
+
+/* jeremy.v2: pause (the Pause button, P or Escape). The game stands still and the pause card holds Sound, the arrow buttons and the start screen. */
+var paused=false;
+function setPaused(on){
+  on=!!on&&(mode==='play'||mode==='intro');
+  if(on===paused) return; paused=on;
+  $('pause').hidden=!on; $('btnPause').hidden=on||!(mode==='play'||mode==='intro');
+  document.body.classList.toggle('paused',on);
+  keys.left=keys.right=keys.jump=false; jumpBuf=0; releasePad();
+  if(on){ $('toast').hidden=true; $('pzGo').focus({preventScroll:true}); }
+  else if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+}
+$('btnPause').addEventListener('click',function(){ audio(); setPaused(true); });
+$('pzGo').addEventListener('click',function(){ setPaused(false); });
 
 /* taps on the game screen: jump to where you tapped, or skip the cartoon */
 screenEl.addEventListener('pointerdown',function(e){
   audio();
+  if(paused) return;
   if(mode==='cutscene'&&cut>40){ cut=9999; return; }
   if(mode==='intro'&&intro&&intro.t>30){ endIntro(); return; }
   if(e.target!==cv) return;
@@ -115,9 +158,37 @@ screenEl.addEventListener('pointerdown',function(e){
 
 /* keyboard */
 var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyZ:'jump',KeyX:'jump'};
+/* jeremy.v2: in the menus, WASD and the arrows move between buttons (Enter or Space presses one) */
+var NAV={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
+function navButtons(){
+  var root=paused?$('pause'):worldOpen>=0?$('world'):{title:$('title'),levels:$('levels'),done:$('done'),worldwin:$('wdone'),win:$('win')}[mode];
+  if(!root||root.hidden) return [];
+  var list=[].slice.call(root.querySelectorAll('button'));
+  if(!paused) list=list.concat([].slice.call(document.querySelectorAll('#corner button')));
+  return list.filter(function(b){ var r=b.getBoundingClientRect(); return !b.closest('[hidden]')&&r.width>0&&r.height>0; });
+}
+function navMove(d){
+  var list=navButtons(); if(!list.length) return false;
+  var cur=document.activeElement, i=list.indexOf(cur);
+  if(i<0){ var first=list.filter(function(b){ return b.getAttribute('aria-pressed')!=='true'||b.closest('.seg')===null; })[0]||list[0]; first.focus(); return true; }
+  var a=cur.getBoundingClientRect(), ax=a.left+a.width/2, ay=a.top+a.height/2, best=null, bs=1e9;
+  list.forEach(function(b){ if(b===cur) return; var r=b.getBoundingClientRect(), dx=r.left+r.width/2-ax, dy=r.top+r.height/2-ay, along=dx*d[0]+dy*d[1], across=Math.abs(dx*d[1]+dy*d[0]); if(along<=4) return; var sc=along+across*2.5; if(sc<bs){ bs=sc; best=b; } });
+  if(best){ best.focus(); best.scrollIntoView({block:'nearest'}); }
+  return true;
+}
 window.addEventListener('keydown',function(e){
   audio();
   var k=KEYMAP[e.code];
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  /* P or Escape: pause and keep going */
+  if((e.code==='KeyP'||e.code==='Escape')&&(mode==='play'||mode==='intro')){ e.preventDefault(); if(!e.repeat) setPaused(!paused); return; }
+  if(e.code==='Escape'&&worldOpen>=0){ e.preventDefault(); closeWorld(); return; }
+  if(e.code==='Escape'&&mode==='levels'){ e.preventDefault(); setMode('title'); return; }
+  if(e.code==='KeyM'&&!e.repeat){ e.preventDefault(); toggleSound(); return; }
+  if(e.code==='KeyH'&&!e.repeat&&mode!=='title'){ e.preventDefault(); goHome(); return; }
+  if(e.code==='KeyB'&&!e.repeat){ e.preventDefault(); togglePad(); if(!paused&&mode==='play') toast(save.pad?'Arrow buttons on':'Arrow buttons off',null,1200); return; }
+  if(paused){ if(NAV[e.code]){ e.preventDefault(); navMove(NAV[e.code]); } return; }
+  if(mode!=='play'&&NAV[e.code]&&navButtons().length){ e.preventDefault(); navMove(NAV[e.code]); return; }
   if(mode==='title'&&e.code==='Enter'&&document.activeElement===document.body){ e.preventDefault(); $('play').click(); return; }
   if(mode==='cutscene'&&(e.code==='Space'||e.code==='Enter')&&cut>40){ e.preventDefault(); cut=9999; return; }
   if(mode==='intro'&&intro&&intro.t>30&&(e.code==='Space'||e.code==='Enter')){ e.preventDefault(); endIntro(); return; }
@@ -150,8 +221,24 @@ function resize(){
   var s=Math.min(fw/W,room/nv), fl=Math.floor(s), sc=(fl>=2&&fl/s>.86)?fl:s;
   if(nv!==VH){ VH=nv; scn={}; if(world){ if(world.horiz&&pl) islandCams(world,true); else world.cam=clamp(world.cam,0,world.H-VH); } }
   cv.width=W; cv.height=VH; g.imageSmoothingEnabled=false; SC=sc;
-  screenEl.style.width=Math.round(W*sc)+'px'; screenEl.style.height=Math.round(VH*sc)+'px'; screenEl.style.setProperty('--u',sc+'px');
+  var sw=Math.round(W*sc), sh=Math.round(VH*sc);
+  screenEl.style.width=sw+'px'; screenEl.style.height=sh+'px'; screenEl.style.setProperty('--u',sc+'px');
   fit.classList.toggle('top',portrait&&!!save.pad);
+  /* jeremy.v2: whole-pixel buttons, and a corner that sits beside the game when there's room, so it covers less of it */
+  var mini=Math.max(48,Math.round(sc*12)), off=Math.max(8,Math.round(sc*3)), gap=8, vmin=Math.min(innerWidth,innerHeight);
+  var pb=Math.ceil(clamp(vmin*.12,62,96)), pbj=Math.ceil(clamp(vmin*.15,76,116)), band=mini+2*gap;
+  var rs=document.documentElement.style;
+  rs.setProperty('--mini',mini+'px'); rs.setProperty('--tap',Math.max(56,Math.round(sc*16))+'px'); rs.setProperty('--pb',pb+'px'); rs.setProperty('--pbj',pbj+'px');
+  // the arrow buttons take the bottom of a tall screen: leave a band above the game for the corner when it fits
+  var lift=portrait&&save.pad&&fh-sh-band>=pbj+14+gap?band:0;
+  // centre on whole pixels
+  var top=fit.classList.contains('top');
+  screenEl.style.margin=lift+'px '+((fw-sw)&1)+'px '+(top?0:(fh-sh)&1)+'px 0';
+  var sx=Math.floor((fw-sw)/2), sy=top?lift:Math.floor((fh-sh)/2);
+  var corner=document.getElementById('corner'), cs=corner.style;
+  if(sy>=band){ corner.classList.remove('col'); cs.top=gap+'px'; cs.right=gap+'px'; }
+  else if(fw-sx-sw>=band){ corner.classList.add('col'); cs.top=gap+'px'; cs.right=gap+'px'; }
+  else { corner.classList.remove('col'); cs.top=(sy+off)+'px'; cs.right=(fw-sx-sw+off)+'px'; }
   render();
 }
 window.addEventListener('resize',resize);
@@ -159,6 +246,7 @@ window.addEventListener('resize',resize);
 /* ---------- main loop ---------- */
 var last=0, acc=0, STEP=1000/60;
 function step(){
+  if(paused) return;
   tick++;
   if(mode==='play') updatePlay();
   else if(mode==='winning'||mode==='done'){ updateWorldThings(); winT++; if(winT%6===0) addParts(pl.x+(Math.random()*40-20),pl.y-30-Math.random()*20,6,['#fff3a6','#ff8fb8','#ffffff','#7fe0ff'],1.6,30); if(mode==='winning'&&winT>110) setMode(world.idx===LEVELS.length-1?'win':LEVELS[world.idx].tier===4?'worldwin':'done'); }
@@ -189,6 +277,6 @@ var hot=window.claude&&window.claude.hot;
 try{ if(hot&&typeof hot.snapshot==='function') hot.snapshot(function(){ var lv=world?world.idx:null; if(mode==='cutscene'&&world) lv=world.idx+1; if((mode==='done'||mode==='worldwin')&&world) lv=world.idx+1; return {mode:(mode==='winning'&&world&&world.idx===LEVELS.length-1)||mode==='win'?'win':(mode==='play'||mode==='intro'||mode==='cutscene'||mode==='done'||mode==='worldwin'||mode==='winning')?'play':'title',level:lv,cp:mode==='play'&&world&&world.cp?world.cp.idx:null,diff:diff,counts:counts}; }); }catch(e){}
 if(hot&&typeof hot.ready==='function') hot.ready(boot); else boot((hot&&hot.data)||{});
 
-if(TEST) window.__game={get world(){return world;},get pl(){return pl;},get mode(){return mode;},get pending(){return pending;},keys:keys,jump:function(){ jumpBuf=8; },step:function(n){ for(var i=0;i<n;i++) step(); },startLevel:startLevel,setMode:setMode,render:render,tapAt:tapAt,buildWorld:buildWorld,setDiff:function(d){ diff=d; hard=d===2; },skipIntro:function(){ if(mode==='intro') endIntro(); },startStory:startStory,LEVELS:LEVELS,get tick(){return tick;}};
+if(TEST) window.__game={get world(){return world;},get pl(){return pl;},get mode(){return mode;},get pending(){return pending;},keys:keys,jump:function(){ jumpBuf=8; },step:function(n){ for(var i=0;i<n;i++) step(); },startLevel:startLevel,setMode:setMode,render:render,tapAt:tapAt,buildWorld:buildWorld,setDiff:function(d){ diff=d; hard=d===2; },skipIntro:function(){ if(mode==='intro') endIntro(); },pause:function(on){ setPaused(on!==false); },get paused(){ return paused; },openWorld:openWorld,startStory:startStory,LEVELS:LEVELS,get tick(){return tick;}};
 })();
 </script>

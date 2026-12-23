@@ -73,18 +73,43 @@
         </div>
       </div>
 
-      <div id="corner">
-        <button id="btnPad" class="mini notch" type="button" aria-pressed="false" aria-label="Show arrow buttons" hidden>
-          <svg viewBox="0 0 10 10"><path d="M1 3h8v4H1zM2 4.5h1v-1h1v1h1v1H4v1H3v-1H2zM6.5 4h1v1h-1zM7.5 5h1v1h-1z"/></svg>
-        </button>
-        <button id="btnSound" class="mini notch" type="button" aria-pressed="true" aria-label="Sound">
-          <svg class="on" viewBox="0 0 10 10"><path d="M1 3.5h2l2.5-2v7L3 6.5H1zM6.5 3.5h1v3h-1zM8 2h1v6H8z"/></svg>
-          <svg class="off" viewBox="0 0 10 10"><path d="M1 3.5h2l2.5-2v7L3 6.5H1zM6.5 3h1v1h-1zM8.5 3h1v1h-1zM7.5 4h1v2h-1zM6.5 6h1v1h-1zM8.5 6h1v1h-1z"/></svg>
-        </button>
-        <button id="btnHome" class="mini notch" type="button" aria-label="Back to the start screen" hidden>
-          <svg viewBox="0 0 10 10"><path d="M5 1 1 4.5h1V9h2.5V6.5h1V9H8V4.5h1z"/></svg>
-        </button>
+      <div id="world" class="layer" hidden>
+        <div class="plate notch">
+          <h2 id="worldTitle">Deep Blue Sea</h2>
+          <p class="keys">Gold is next · Green is done</p>
+        </div>
+        <div class="wlv" id="wlv" role="group" aria-label="Levels"></div>
+        <div class="btns">
+          <button id="worldBack" class="big ghost notch" type="button">Back</button>
+        </div>
       </div>
+
+      <div id="pause" class="layer" hidden>
+        <div class="plate notch">
+          <h2>Paused</h2>
+          <p class="keys"><span class="nb">P or Esc: keep going</span> · <span class="nb">M: sound</span> · <span class="nb">H: start screen</span> · <span class="nb">B: arrow buttons</span></p>
+        </div>
+        <div class="btns">
+          <button id="pzGo" class="big notch" type="button">Keep going</button>
+        </div>
+        <div class="btns">
+          <button id="pzSound" class="big ghost notch" type="button" aria-pressed="true">Sound: on</button>
+          <button id="btnPad" class="big ghost notch" type="button" aria-pressed="false">Arrow buttons: off</button>
+          <button id="pzHome" class="big ghost notch" type="button">Start screen</button>
+        </div>
+      </div>
+    </div>
+    <div id="corner">
+      <button id="btnPause" class="mini notch" type="button" aria-label="Pause (P)" hidden>
+        <svg viewBox="0 0 10 10"><path d="M2 2h2v6H2zM6 2h2v6H6z"/></svg>
+      </button>
+      <button id="btnSound" class="mini notch" type="button" aria-pressed="true" aria-label="Sound (M)">
+        <svg class="on" viewBox="0 0 10 10"><path d="M1 3.5h2l2.5-2v7L3 6.5H1zM6.5 3.5h1v3h-1zM8 2h1v6H8z"/></svg>
+        <svg class="off" viewBox="0 0 10 10"><path d="M1 3.5h2l2.5-2v7L3 6.5H1zM6.5 3h1v1h-1zM8.5 3h1v1h-1zM7.5 4h1v2h-1zM6.5 6h1v1h-1zM8.5 6h1v1h-1z"/></svg>
+      </button>
+      <button id="btnHome" class="mini notch" type="button" aria-label="Back to the start screen (H)" hidden>
+        <svg viewBox="0 0 10 10"><path d="M5 1 1 4.5h1V9h2.5V6.5h1V9H8V4.5h1z"/></svg>
+      </button>
     </div>
   </div>
   <div id="pad">
